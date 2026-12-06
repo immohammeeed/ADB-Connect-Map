@@ -124,3 +124,27 @@ async function refresh() {
 }
 refresh();
 setInterval(refresh, 2000);
+
+// ---------- screen mirror button ----------
+let toastTimer = null;
+function toast(text) {
+  const el = $("toast");
+  el.textContent = text;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 5000);
+}
+
+$("mirror").addEventListener("click", async () => {
+  const button = $("mirror");
+  button.disabled = true;
+  try {
+    const response = await fetch("/api/mirror", { method: "POST", headers: { "X-Requested-With": "dashboard" } });
+    const result = await response.json();
+    toast(result.message);
+  } catch (error) {
+    toast("Could not start the screen mirror.");
+  } finally {
+    button.disabled = false;
+  }
+});

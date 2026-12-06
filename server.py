@@ -11,7 +11,11 @@ It uses phone_stats.py (same folder) to read the phone, and it is read-only.
 """
 import argparse
 import json
+import os
+import shutil
+import subprocess
 import sys
+import tempfile
 import threading
 import time
 import webbrowser
@@ -47,6 +51,41 @@ def get_stats(serial):
         return _cache["data"], _cache["error"]
 
 
+# ---------- screen mirror (starts scrcpy when the dashboard's button is pressed) ----------
+_mirror = {"process": None, "log": None}
+
+
+def start_mirror(serial):
+    """Start scrcpy for the phone. Returns (ok, message)."""
+    exe = shutil.which("scrcpy")
+    if not exe:
+        return False, "scrcpy is not installed or not on your PATH. Install it to use screen mirroring."
+    process = _mirror["process"]
+    if process is not None and process.poll() is None:
+        return True, "The screen mirror is already open."
+
+    command = [exe, "--no-audio"] + (["-s", serial] if serial else [])
+    env = dict(os.environ)
+    adb_path = shutil.which("adb")
+    if adb_path:
+        env["ADB"] = adb_path          # use the same adb as the dashboard so versions never clash
+    log = tempfile.TemporaryFile()     # errors go to a file, so a full pipe can never block scrcpy
+    try:
+        process = subprocess.Popen(command, stdout=subprocess.DEVNULL, stderr=log, env=env,
+                                   creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    except OSError as error:
+        return False, f"Could not start scrcpy: {error}"
+    _mirror["process"], _mirror["log"] = process, log
+
+    try:
+        process.wait(timeout=2)        # still running after 2 seconds = it started fine
+    except subprocess.TimeoutExpired:
+        return True, "Screen mirror opened in its own window."
+    log.seek(0)
+    details = log.read().decode("utf-8", "replace").strip()[-300:]
+    return False, "scrcpy stopped right away: " + (details or "no details")
+
+
 class Handler(SimpleHTTPRequestHandler):
     serial = None   # set in main()
 
@@ -62,6 +101,24 @@ class Handler(SimpleHTTPRequestHandler):
             self.wfile.write(body)
         else:
             super().do_GET()   # everything else: files from the dashboard/ folder
+
+    def do_POST(self):
+        # Only the dashboard page itself may press the mirror button. Requiring our own header
+        # (a web page from another site cannot send it) and a local Host name keeps other
+        # websites from starting programs on your computer.
+        host = self.headers.get("Host", "").rsplit(":", 1)[0]
+        allowed = host in ("127.0.0.1", "localhost") and self.headers.get("X-Requested-With") == "dashboard"
+        if self.path != "/api/mirror" or not allowed:
+            self.send_response(403 if self.path == "/api/mirror" else 404)
+            self.end_headers()
+            return
+        ok, message = start_mirror(self.serial)
+        body = json.dumps({"ok": ok, "message": message}).encode("utf-8")
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
 
     def log_message(self, format, *args):
         pass   # keep the terminal quiet

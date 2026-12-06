@@ -12,7 +12,10 @@
       <h1>Phone Dashboard</h1>
       <div class="chips"><p id="status" class="status">Connecting…</p><p id="model" class="chip"></p></div>
     </div>
-    <label class="seed">Seed color <input type="color" id="seed" value="#6750a4"></label>
+    <div class="actions">
+      <button type="button" id="mirror" class="pill-btn">Mirror screen</button>
+      <label class="seed">Seed color <input type="color" id="seed" value="#6750a4"></label>
+    </div>
   </header>
 
   <section class="empty" id="empty">
@@ -59,6 +62,7 @@
     </section>
   </main>
 
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script src="app.js"></script>
 </body>
 </html>

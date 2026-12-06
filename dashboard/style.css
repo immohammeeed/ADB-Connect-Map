@@ -97,3 +97,23 @@ body:not([data-state="disconnected"]) .empty { display: none; }
 @media (prefers-reduced-motion: reduce) { .blob, .blob svg, .dot, .empty { animation: none; } }
 
 .chip:empty { display: none; }
+
+/* ---------- mirror button + toast ---------- */
+.actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.pill-btn {
+  padding: 14px 24px; border: 0; border-radius: 999px; cursor: pointer;
+  background: var(--primary); color: var(--bg); font: inherit; font-weight: 700;
+  transition: transform 0.5s var(--spring), border-radius 0.5s var(--spring);
+}
+.pill-btn:hover { transform: scale(1.06); border-radius: 18px; }
+.pill-btn:active { transform: scale(0.94); }
+.pill-btn:disabled { opacity: 0.6; cursor: progress; }
+body[data-state="disconnected"] #mirror { display: none; }
+
+.toast {
+  position: fixed; left: 50%; bottom: 28px; max-width: min(90vw, 560px); padding: 14px 22px;
+  border-radius: 24px; background: var(--text); color: var(--bg); font-weight: 600; text-align: center;
+  transform: translate(-50%, 140%); transition: transform 0.5s var(--spring);
+}
+.toast.show { transform: translate(-50%, 0); }
+@media (prefers-reduced-motion: reduce) { .pill-btn, .toast { transition: none; } }

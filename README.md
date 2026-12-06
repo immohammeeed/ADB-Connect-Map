@@ -10,6 +10,7 @@ The original scans Android devices over ADB and opens them in scrcpy. This fork 
 - **Wireless support:** phones connected over Wi-Fi (any port) are detected, and a guided pairing step helps you connect one.
 - **Friendly phone names:** `SM-G991B` is shown as `Galaxy S21 5G`.
 - **"No phone connected" screen** with hints that match the problem (unauthorized, adb missing, offline, several devices).
+- **Mirror screen button** in the dashboard: opens scrcpy for your phone in its own window (needs `scrcpy` installed; audio is off). Only the dashboard page itself can trigger it.
 - **Dashboard option in the original menu**, next to scrcpy.
 
 ### Fixes to the original
