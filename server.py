@@ -131,22 +131,26 @@ def make_server(serial=None, port=8000):
     return ThreadingHTTPServer(("127.0.0.1", port), handler)
 
 
-def run(serial=None, port=8000, open_browser=False):
-    """Start the dashboard and keep serving until Ctrl+C. Used by server.py, app.py and adb_connect_map.py.
-    If the port is busy (for example an old server is still running) the next free port is used."""
+def bind_server(serial=None, port=8000):
+    """Create the dashboard server on the first free port from `port` up. Returns (server, port)."""
     Handler.serial = serial
     handler = partial(Handler, directory=str(DASHBOARD_DIR))
-    server = None
     for candidate in range(port, port + 10):
         try:
-            server = ThreadingHTTPServer(("127.0.0.1", candidate), handler)
-            break
+            return ThreadingHTTPServer(("127.0.0.1", candidate), handler), candidate
         except OSError:
             continue
+    return None, None
+
+
+def run(serial=None, port=8000, open_browser=False):
+    """Start the dashboard and keep serving until Ctrl+C. Used by server.py and adb_connect_map.py.
+    If the port is busy (for example an old server is still running) the next free port is used."""
+    server, chosen = bind_server(serial, port)
     if server is None:
         print(f"Could not find a free port between {port} and {port + 9}.")
         return
-    url = f"http://127.0.0.1:{candidate}"
+    url = f"http://127.0.0.1:{chosen}"
     print(f"Dashboard running at {url}  (Ctrl+C to stop)")
     if open_browser:
         webbrowser.open(url)

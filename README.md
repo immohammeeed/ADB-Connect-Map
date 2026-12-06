@@ -61,6 +61,8 @@ You can package the dashboard into one file that needs no Python installed:
 ./dist/phone-dashboard                # starts the dashboard and opens your browser
 ```
 
+It opens the dashboard in an app-style window (Microsoft Edge or Chrome without tabs or an address bar); closing the window quits the program. Without Edge or Chrome it falls back to a normal browser tab, and `--tab` forces that.
+
 The executable still needs `adb` on the computer (and `scrcpy` if you want screen mirroring). It is built with PyInstaller, so build it on the kind of system you want to run it on: a Linux build runs on Linux. If port 8000 is busy, it uses the next free port.
 
 ## Connecting wirelessly
